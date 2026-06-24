@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ZenTask | Flow State</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&display=swap');
+        :root { --bg: #050505; --accent: #ffffff; --glass: rgba(255, 255, 255, 0.05); }
+        
+        body { 
+            background: var(--bg); color: var(--accent); font-family: 'Geist', sans-serif;
+            display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0;
+            overflow: hidden; transition: background 1.5s ease;
+        }
+
+        /* Боковая панель только для звука */
+        .dock { 
+            position: fixed; left: 30px; display: flex; flex-direction: column; gap: 20px;
+            padding: 20px; background: var(--glass); backdrop-filter: blur(20px);
+            border-radius: 40px; border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .audio-btn { 
+            width: 50px; height: 50px; border-radius: 50%; border: none;
+            background: rgba(255,255,255,0.03); color: #888; cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+        }
+        .audio-btn:hover, .audio-btn.active { background: var(--accent); color: var(--bg); transform: scale(1.1); }
+
+        /* Центр: Таймер + Настройки */
+        #content { text-align: center; }
+        #timer { font-size: 14vw; font-weight: 200; cursor: pointer; transition: 0.8s; }
+        .focus-mode #timer { font-size: 22vw; }
+
+        .time-selector {
+            display: flex; gap: 12px; background: rgba(255,255,255,0.03);
+            padding: 6px; border-radius: 30px; border: 1px solid rgba(255,255,255,0.05);
+            margin: 20px auto; width: fit-content;
+        }
+        .time-btn {
+            background: transparent; border: none; color: #777; padding: 8px 20px;
+            border-radius: 20px; cursor: pointer; transition: 0.3s;
+        }
+        .time-btn.active { background: var(--accent); color: var(--bg); font-weight: 500; }
+
+        .start-btn { 
+            background: transparent; border: 1px solid #333; color: white; 
+            padding: 12px 40px; border-radius: 30px; cursor: pointer; margin-top: 10px;
+        }
+        .hidden { opacity: 0; pointer-events: none; }
+    </style>
+</head>
+<body>
+
+<div class="dock">
+    <button class="audio-btn" onclick="playAudio('rain', this)">🌧️</button>
+    <button class="audio-btn" onclick="playAudio('cafe', this)">☕</button>
+    <button class="audio-btn" onclick="playAudio('noise', this)">〰️</button>
+    <button class="audio-btn" onclick="playAudio('forest', this)">🌲</button>
+    <div style="height:1px; background:#333;"></div>
+    <button class="audio-btn" onclick="stopAudio()">✕</button>
+</div>
+
+<div id="content">
+    <div id="timer">25:00</div>
+    
+    <div id="setup-area">
+        <input type="text" id="taskInput" placeholder="What's your focus?" style="background:none; border:none; border-bottom:1px solid #333; color:white; padding:10px; text-align:center; width:300px; outline:none;">
+        
+        <div class="time-selector">
+            <button class="time-btn" onclick="setPreset(15, this)">15</button>
+            <button class="time-btn active" onclick="setPreset(25, this)">25</button>
+            <button class="time-btn" onclick="setPreset(50, this)">50</button>
+            <button class="time-btn" onclick="setPreset(90, this)">90</button>
+        </div>
+
+        <button class="start-btn" onclick="startFocus()">Enter Flow State</button>
+    </div>
+</div>
+
+<script>
+    let timeLeft = 25 * 60, timerId = null, audio = null;
+
+    function setPreset(mins, btn) {
+        timeLeft = mins * 60;
+        document.getElementById('timer').innerText = `${mins}:00`;
+        document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    function playAudio(type, btn) {
+        if (audio) audio.pause();
+        audio = new Audio(`${type}.mp3`);
+        audio.loop = true; audio.play();
+        document.querySelectorAll('.audio-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    function stopAudio() { if (audio) audio.pause(); document.querySelectorAll('.audio-btn').forEach(b => b.classList.remove('active')); }
+
+    function startFocus() {
+        if (!document.getElementById('taskInput').value) return;
+        document.body.classList.add('focus-mode');
+        document.getElementById('setup-area').classList.add('hidden');
+        document.documentElement.requestFullscreen();
+        
+        timerId = setInterval(() => {
+            timeLeft--;
+            let m = Math.floor(timeLeft/60), s = timeLeft%60;
+            document.getElementById('timer').innerText = `${m}:${s < 10 ? '0'+s : s}`;
+        }, 1000);
+    }
+</script>
+</body>
+</html>

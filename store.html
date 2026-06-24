@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA / ARCHIVE — Premium Concept Store</title>
+    <style>
+        :root {
+            --bg: #fdfdfd;
+            --text: #0b0b0b;
+            --muted: #767676;
+            --border: #e8e8e8;
+            --white: #ffffff;
+            --banner-bg: #0b0b0b;
+            --banner-text: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        /* Анимированный баннер в самом верху сайта */
+        .top-banner {
+            background-color: var(--banner-bg);
+            color: var(--banner-text);
+            height: 35px;
+            width: 100%;
+            position: fixed;
+            top: 0; left: 0;
+            z-index: 110;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+        }
+
+        .marquee-content {
+            display: flex;
+            white-space: nowrap;
+            animation: marquee 25s linear infinite;
+        }
+
+        .marquee-content span {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 500;
+            padding: 0 40px;
+        }
+
+        @keyframes marquee {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(-50%, 0, 0); }
+        }
+
+        /* Навигационная панель */
+        header {
+            position: fixed;
+            top: 35px; left: 0; width: 100%;
+            padding: 25px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: rgba(253, 253, 253, 0.85);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1rem;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            text-decoration: none;
+            color: var(--text);
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .logo:hover { opacity: 0.6; }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text);
+            font-size: 0.8rem;
+            margin-right: 35px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        nav a:hover { color: var(--muted); }
+
+        .cart-trigger {
+            font-size: 0.8rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            font-weight: 600;
+            padding: 5px 10px;
+            border: 1px solid transparent;
+            transition: all 0.3s ease;
+        }
+        .cart-trigger:hover {
+            border-color: var(--text);
+        }
+
+        /* Баннер (Hero) */
+        .hero {
+            height: 55vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding-top: 120px;
+            background: #f6f6f6;
+            margin-bottom: 80px;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 7vw, 5.5rem);
+            font-weight: 300;
+            letter-spacing: -1px;
+            line-height: 1;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+        }
+
+        .hero p {
+            color: var(--muted);
+            font-size: 0.95rem;
+            max-width: 520px;
+            letter-spacing: 0.5px;
+            line-height: 1.6;
+            padding: 0 20px;
+        }
+
+        /* Сетка каталога */
+        .catalog {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 50px 120px 50px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 60px 40px;
+        }
+
+        .product-card {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .img-container {
+            width: 100%;
+            height: 580px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            position: relative;
+            background: #f5f5f5;
+        }
+
+        .img-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0; left: 0;
+            transition: opacity 0.4s ease, transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .img-container .img-hover {
+            opacity: 0;
+            z-index: 2;
+        }
+
+        .img-container .img-primary {
+            opacity: 1;
+            z-index: 1;
+        }
+
+        .product-card:hover .img-hover {
+            opacity: 1;
+            transform: scale(1.03);
+        }
+        .product-card:hover .img-primary {
+            transform: scale(1.03);
+        }
+
+        .product-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+        }
+
+        .product-title {
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+
+        .product-category {
+            color: var(--muted);
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .product-price {
+            font-weight: 600;
+        }
+
+        .quick-add-btn {
+            margin-top: 15px;
+            background: none;
+            border: 1px solid var(--text);
+            color: var(--text);
+            padding: 12px;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .quick-add-btn:hover {
+            background: var(--text);
+            color: var(--white);
+        }
+
+        /* Корзина */
+        .cart-overlay {
+            position: fixed;
+            top: 0; right: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(6px);
+            z-index: 200;
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .cart-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .cart-panel {
+            position: absolute;
+            top: 0; right: -480px; width: 480px; height: 100%;
+            background: var(--white);
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: -10px 0 40px rgba(0,0,0,0.05);
+            transition: right 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .cart-overlay.active .cart-panel {
+            right: 0;
+        }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 25px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .cart-header h2 {
+            font-size: 1rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .close-cart {
+            cursor: pointer;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--muted);
+            transition: color 0.2s;
+        }
+        .close-cart:hover { color: var(--text); }
+
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 0;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 20px;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .cart-item-img {
+            width: 80px;
+            height: 100px;
+            object-fit: cover;
+            background: #f5f5f5;
+        }
+
+        .cart-item-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .cart-item-title {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .cart-item-price {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        .quantity-controller {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .qty-btn {
+            width: 24px;
+            height: 24px;
+            border: 1px solid var(--border);
+            background: none;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        .qty-btn:hover { border-color: var(--text); background: #f9f9f9; }
+
+        .qty-val {
+            font-size: 0.85rem;
+            min-width: 15px;
+            text-align: center;
+        }
+
+        .cart-footer {
+            padding-top: 25px;
+            border-top: 1px solid var(--border);
+        }
+
+        .total-box {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            font-size: 1.05rem;
+            margin-bottom: 25px;
+            letter-spacing: 0.5px;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            background: var(--text);
+            color: var(--white);
+            border: none;
+            padding: 22px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .checkout-btn:hover { background: #222; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            header { padding: 20px 25px; top: 35px; }
+            .catalog { padding: 0 20px 60px 20px; grid-template-columns: 1fr; }
+            .cart-panel { width: 100%; right: -100%; padding: 25px; }
+            .img-container { height: 480px; }
+            .hero { padding-top: 140px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Верхний анимированный баннер -->
+    <div class="top-banner">
+        <div class="marquee-content">
+            <span>• Free Worldwide Shipping on orders over $300</span>
+            <span>• Archive Drop 01 // Available Now</span>
+            <span>• Telegram Community: @aurasourcebio</span>
+            <span>• Free Worldwide Shipping on orders over $300</span>
+            <span>• Archive Drop 01 // Available Now</span>
+            <span>• Telegram Community: @aurasourcebio</span>
+        </div>
+    </div>
+
+    <!-- Шапка -->
+    <header>
+        <a href="https://t.me/aurasourcebio" target="_blank" class="logo">AURA / ARCHIVE</a>
+        <nav>
+            <a href="#">Collection</a>
+            <a href="#">Objects</a>
+        </nav>
+        <div class="cart-trigger" onclick="toggleCart(true)">Cart (<span id="cart-count">0</span>)</div>
+    </header>
+
+    <!-- Главный баннер -->
+    <section class="hero">
+        <h1>ESSENTIALS 2026</h1>
+        <p>A curated capsule of structural modern garments. Engineered with heavy raw premium fabrics, drop shoulders, and muted monochromatic pallets.</p>
+    </section>
+
+    <!-- Каталог товаров -->
+    <section class="catalog">
+        
+        <!-- Товар 1: Худи ($1488) -->
+        <div class="product-card">
+            <div class="img-container">
+                <img src="https://i.ibb.co/Sw7FN51x/A002-FSTUS111000-F.jpg" class="img-primary" alt="Hoodie Model">
+                <img src="https://i.ibb.co/5hCrmjMT/A002-FSTUS111000-G.jpg" class="img-hover" alt="Hoodie Studio">
+            </div>
+            <div class="product-info">
+                <div>
+                    <h3 class="product-title">Luxury Boxy Hoodie</h3>
+                    <p class="product-category">Sweatshirts // Chalk White</p>
+                </div>
+                <span class="product-price">$1488</span>
+            </div>
+            <button class="quick-add-btn" onclick="addToCart('Luxury Boxy Hoodie', 1488, 'https://i.ibb.co/Sw7FN51x/A002-FSTUS111000-F.jpg')">Add to Bag</button>
+        </div>
+
+        <!-- Товар 2: Пальто ($420) -->
+        <div class="product-card">
+            <div class="img-container">
+                <img src="https://i.ibb.co/MkZSQxMm/A00285-TUU432602-F.jpg" class="img-primary" alt="Coat Model">
+                <img src="https://i.ibb.co/YBKLs6m9/A00285-TUU432602-G.jpg" class="img-hover" alt="Coat Studio">
+            </div>
+            <div class="product-info">
+                <div>
+                    <h3 class="product-title">Oversized Heavy Coat</h3>
+                    <p class="product-category">Outerwear // Graphite</p>
+                </div>
+                <span class="product-price">$420</span>
+            </div>
+            <button class="quick-add-btn" onclick="addToCart('Oversized Heavy Coat', 420, 'https://i.ibb.co/MkZSQxMm/A00285-TUU432602-F.jpg')">Add to Bag</button>
+        </div>
+
+        <!-- Товар 3: Джинсы ($670) -->
+        <div class="product-card">
+            <div class="img-container">
+                <img src="https://i.ibb.co/Z6zgvFbk/872168-TQW833207-F.jpg" class="img-primary" alt="Jeans Model">
+                <img src="https://i.ibb.co/VYGp8Bcy/872168-TQW833207-G.jpg" class="img-hover" alt="Jeans Studio">
+            </div>
+            <div class="product-info">
+                <div>
+                    <h3 class="product-title">Relaxed Tailored Jeans</h3>
+                    <p class="product-category">Denim // Obsidian Black</p>
+                </div>
+                <span class="product-price">$670</span>
+            </div>
+            <button class="quick-add-btn" onclick="addToCart('Relaxed Tailored Jeans', 670, 'https://i.ibb.co/Z6zgvFbk/872168-TQW833207-F.jpg')">Add to Bag</button>
+        </div>
+
+    </section>
+
+    <!-- Корзина -->
+    <div class="cart-overlay" id="cartOverlay" onclick="closeCartOnOverlay(event)">
+        <div class="cart-panel">
+            <div class="cart-header">
+                <h2>Your Bag</h2>
+                <div class="close-cart" onclick="toggleCart(false)">Close</div>
+            </div>
+            
+            <div class="cart-items" id="cartItemsContainer"></div>
+
+            <div class="cart-footer">
+                <div class="total-box">
+                    <span>Subtotal</span>
+                    <span id="cart-total">$0</span>
+                </div>
+                <button class="checkout-btn" onclick="alert('Redirecting to secure stripe checkout node...')">Secure Checkout</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let cart = [];
+
+        function toggleCart(open) {
+            const overlay = document.getElementById('cartOverlay');
+            if (open) overlay.classList.add('active');
+            else overlay.classList.remove('active');
+        }
+
+        function closeCartOnOverlay(e) {
+            if (e.target.id === 'cartOverlay') toggleCart(false);
+        }
+
+        function addToCart(title, price, img) {
+            const existingItem = cart.find(item => item.title === title);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ title, price, img, quantity: 1 });
+            }
+            updateCartUI();
+            toggleCart(true); 
+        }
+
+        function changeQty(title, delta) {
+            const item = cart.find(item => item.title === title);
+            if (!item) return;
+
+            item.quantity += delta;
+            if (item.quantity <= 0) {
+                cart = cart.filter(i => i.title !== title);
+            }
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById('cartItemsContainer');
+            const countSpan = document.getElementById('cart-count');
+            const totalSpan = document.getElementById('cart-total');
+            
+            container.innerHTML = '';
+            let total = 0;
+            let totalItemsCount = 0;
+
+            cart.forEach(item => {
+                total += item.price * item.quantity;
+                totalItemsCount += item.quantity;
+
+                const row = document.createElement('div');
+                row.classList.add('cart-item');
+                row.innerHTML = `
+                    <img src="${item.img}" class="cart-item-img" alt="${item.title}">
+                    <div class="cart-item-info">
+                        <div>
+                            <div class="cart-item-title">${item.title}</div>
+                            <div class="cart-item-price">$${item.price}</div>
+                        </div>
+                        <div class="quantity-controller">
+                            <button class="qty-btn" onclick="changeQty('${item.title}', -1)">-</button>
+                            <span class="qty-val">${item.quantity}</span>
+                            <button class="qty-btn" onclick="changeQty('${item.title}', 1)">+</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+
+            countSpan.innerText = totalItemsCount;
+            totalSpan.innerText = `$${total}`;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraSource Portfolio // Live</title>
+    <style>
+        :root {
+            --bg-color: #0a0a0c;
+            --text-color: #f5f5f7;
+            --accent-color: #ff3366; /* Neon pink for accents */
+            --secondary-color: #86868b;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --border-color: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: '-apple-system', BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            cursor: none; /* Hide default cursor for custom vibe */
+        }
+
+        /* Защита от багов сторонних расширений курсора */
+        .cc_pointer, #custom-cursor-svg {
+            display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+
+        /* Custom cursor */
+        #custom-cursor {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--accent-color);
+            border-radius: 50%;
+            position: fixed;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 9999;
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+
+        /* Glowing background circles */
+        .glow-bg {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(255, 51, 102, 0.05) 0%, rgba(0,0,0,0) 70%);
+            top: -200px;
+            right: -200px;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 30px 10%;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo {
+            font-weight: 800;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .logo span { color: var(--accent-color); }
+
+        nav a {
+            color: var(--text-color);
+            text-decoration: none;
+            margin-left: 30px;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            transition: color 0.3s;
+        }
+
+        nav a:hover { color: var(--accent-color); }
+
+        /* Hero */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 0 10%;
+            position: relative;
+        }
+
+        .hero h1 {
+            font-size: clamp(3rem, 8vw, 7rem);
+            font-weight: 900;
+            line-height: 1.1;
+            letter-spacing: -2px;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 span {
+            color: transparent;
+            -webkit-text-stroke: 1px var(--text-color);
+        }
+
+        .hero p {
+            font-size: clamp(1rem, 2vw, 1.5rem);
+            color: var(--secondary-color);
+            max-width: 600px;
+            line-height: 1.6;
+        }
+
+        /* Projects section */
+        .projects {
+            padding: 100px 10%;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 50px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .section-title::after {
+            content: '';
+            height: 1px;
+            flex-grow: 1;
+            background: var(--border-color);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 40px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s;
+        }
+
+        .card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: rgba(255, 51, 102, 0.3);
+        }
+
+        .card-img {
+            height: 300px;
+            background: #16161a;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--secondary-color);
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .card-content {
+            padding: 30px;
+        }
+
+        .card-tag {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--accent-color);
+            letter-spacing: 2px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+
+        .card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .card p {
+            color: var(--secondary-color);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        /* Footer / Contact */
+        footer {
+            padding: 100px 10% 50px 10%;
+            text-align: center;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .cta-text {
+            font-size: clamp(2rem, 5vw, 4rem);
+            font-weight: 900;
+            margin-bottom: 30px;
+        }
+
+        .email-link {
+            font-size: 1.5rem;
+            color: var(--text-color);
+            text-decoration: none;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 5px;
+            transition: opacity 0.3s;
+        }
+
+        .email-link:hover {
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .grid { grid-template-columns: 1fr; }
+            body { cursor: default; }
+            #custom-cursor { display: none; }
+            header { padding: 20px 5%; }
+            .hero, .projects, footer { padding-left: 5%; padding-right: 5%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="custom-cursor"></div>
+    <div class="glow-bg"></div>
+
+    <header>
+        <div class="logo">AuraSource<span>.</span></div>
+        <nav>
+            <a href="#projects">Projects</a>
+            <a href="https://t.me/Aura_Source" target="_blank">Contact</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <h1>Crafting digital experiences<br>that <span>linger</span></h1>
+        <p>Hello. I’m a developer and designer creating interactive digital spaces where aesthetics meet pristine code.</p>
+    </section>
+
+    <section class="projects" id="projects">
+        <h2 class="section-title">Featured Projects</h2>
+        
+        <div class="grid">
+            <a href="crypto.html" style="text-decoration: none; color: inherit;">
+                <div class="card">
+                    <img src="images/crypto-preview.png" alt="Cyber-Crypto Exchange" style="width: 100%; height: 300px; object-fit: cover; display: block;">
+                    <div class="card-content">
+                        <span class="card-tag">UI/UX & Development</span>
+                        <h3>Cyber‑Crypto Exchange</h3>
+                        <p>An interface for a decentralized exchange, emphasizing 3D graphics and fluid micro‑interactions.</p>
+                    </div>
+                </div>
+            </a>
+
+            <a href="store.html" style="text-decoration: none; color: inherit;">
+                <div class="card">
+                    <img src="https://i.ibb.co/FkYZJrBY/photo-2026-06-24-12-16-40.jpg" alt="AURA / ARCHIVE" style="width: 100%; height: 300px; object-fit: cover; display: block;">
+                    <div class="card-content">
+                        <span class="card-tag">Brand Identity & Web</span>
+                        <h3>Minimalist E‑Commerce</h3>
+                        <p>A premium digital shopping experience for a luxury fashion house, focused on typography and spatial layout.</p>
+                    </div>
+                </div>
+            </a>
+
+            <a href="zentask.html" style="text-decoration: none; color: inherit;">
+                <div class="card">
+                    <img src="images/zentask.png" alt="ZenTask Preview" style="width: 100%; height: 300px; object-fit: cover; display: block;">
+                    <div class="card-content">
+                        <span class="card-tag">Productivity Tool</span>
+                        <h3>ZenTask | Deep Flow</h3>
+                        <p>A high-end focus application with ambient soundscapes and immersive mode for deep work.</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <footer id="contact">
+        <div class="cta-text">Let’s build something unforgettable<br>together?</div>
+        <a href="https://t.me/aurasourcebio" target="_blank" class="email-link">t.me/aurasourcebio</a>
+    </footer>
+
+    <script>
+        // Custom cursor script
+        const cursor = document.getElementById('custom-cursor');
+        
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        // Enlarge cursor on interactive elements
+        const interactiveElements = document.querySelectorAll('header nav a, .card, .logo, .email-link');
+        
+        interactiveElements.forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursor.style.width = '50px';
+                cursor.style.height = '50px';
+                cursor.style.backgroundColor = 'rgba(255, 51, 102, 0.1)';
+            });
+            el.addEventListener('mouseleave', () => {
+                cursor.style.width = '20px';
+                cursor.style.height = '20px';
+                cursor.style.backgroundColor = 'transparent';
+            });
+        });
+    </script>
+</body>
+</html>

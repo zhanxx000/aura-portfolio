@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraSource // Cyber-Crypto Exchange 3D PRO</title>
+    <style>
+        :root {
+            --bg: #050507;
+            --panel-bg: rgba(7, 7, 11, 0.75);
+            --border: rgba(0, 255, 163, 0.1);
+            --text: #f5f5f7;
+            --muted: #62626a;
+            --cyber-green: #00ffa3;
+            --cyber-rose: #ff3366;
+            --wick-h: 50%;
+            --body-h: 30%;
+            --body-offset: 20px;
+            --candle-color: #00ffa3;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', Courier, monospace, system-ui;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 3D Матричный фон на Canvas */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .stats-bar {
+            width: 100%;
+            max-width: 1400px;
+            background: var(--panel-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 15px 30px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            align-items: center;
+            backdrop-filter: blur(12px);
+            font-size: 0.85rem;
+            box-shadow: 0 0 30px rgba(0, 255, 163, 0.02);
+        }
+
+        .stat-item span {
+            color: var(--muted);
+            display: block;
+            margin-bottom: 4px;
+            font-size: 0.75rem;
+        }
+
+        .stat-item p {
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+
+        .dashboard {
+            width: 100%;
+            max-width: 1400px;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 20px;
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .panel-title {
+            font-size: 0.8rem;
+            color: var(--muted);
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chart-container {
+            height: 350px;
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+            padding: 20px 0;
+            border-bottom: 1px dashed var(--border);
+        }
+
+        .candle-wrapper {
+            flex: 1;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .candle-wick {
+            width: 2px;
+            height: var(--wick-h);
+            position: absolute;
+            background: var(--candle-color);
+            z-index: 1;
+        }
+
+        .candle-body {
+            width: 100%;
+            height: var(--body-h);
+            margin-bottom: var(--body-offset);
+            background: var(--candle-color);
+            border-radius: 2px;
+            z-index: 2;
+            transition: height 0.3s ease, margin-bottom 0.3s ease, background 0.3s ease;
+        }
+
+        /* 3D Сцена вращения монеты */
+        .scene3d {
+            width: 100%;
+            height: 180px;
+            perspective: 600px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px dashed var(--border);
+            padding-bottom: 20px;
+        }
+
+        .coin3d {
+            width: 90px;
+            height: 90px;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: spin3d 8s linear infinite;
+            transition: transform 0.1s ease-out;
+        }
+
+        .coin-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.8rem;
+            font-weight: 900;
+            backface-visibility: visible;
+            border: 3px solid var(--cyber-green);
+            background: rgba(5, 5, 7, 0.95);
+            color: var(--cyber-green);
+            box-shadow: 0 0 25px rgba(0, 255, 163, 0.3), inset 0 0 15px rgba(0, 255, 163, 0.2);
+        }
+
+        .coin-front { transform: translateZ(6px); }
+        .coin-back { transform: rotateY(180deg) translateZ(6px); }
+        
+        .coin-edge {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 3px solid rgba(0, 255, 163, 0.5);
+            background: var(--cyber-green);
+            transform: translateZ(0px);
+        }
+
+        @keyframes spin3d {
+            from { transform: rotateY(0deg) rotateX(12deg); }
+            to { transform: rotateY(360deg) rotateX(12deg); }
+        }
+
+        .trades-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow: hidden;
+            height: 350px;
+        }
+
+        .trade-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .trade-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 12px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: var(--muted);
+            transition: all 0.2s;
+        }
+
+        .tab.active.buy {
+            background: rgba(0, 255, 163, 0.1);
+            border-color: var(--cyber-green);
+            color: var(--cyber-green);
+            box-shadow: 0 0 15px rgba(0, 255, 163, 0.05);
+        }
+
+        .tab.active.sell {
+            background: rgba(255, 51, 102, 0.1);
+            border-color: var(--cyber-rose);
+            color: var(--cyber-rose);
+            box-shadow: 0 0 15px rgba(255, 51, 102, 0.05);
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .input-group input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 8px;
+            color: #fff;
+            outline: none;
+            font-size: 1rem;
+        }
+
+        .input-tag {
+            position: absolute;
+            right: 15px; top: 50%; transform: translateY(-50%);
+            color: var(--muted);
+            font-size: 0.8rem;
+        }
+
+        .btn-action {
+            width: 100%;
+            background: var(--cyber-green);
+            color: #000;
+            border: none;
+            padding: 16px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+
+        .btn-action.sell-mode { background: var(--cyber-rose); }
+        .btn-action:hover { transform: translateY(-2px); box-shadow: 0 0 15px rgba(0, 255, 163, 0.3); }
+        .btn-action.sell-mode:hover { box-shadow: 0 0 15px rgba(255, 51, 102, 0.3); }
+
+        @keyframes slideIn {
+            from { transform: translateY(-10px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @media (max-width: 1200px) {
+            .dashboard { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="stats-bar">
+        <div class="stat-item" style="font-size: 1.1rem; font-weight: bold; color: var(--cyber-green)">
+            <span>Market Pair</span>AURA / USDT
+        </div>
+        <div class="stat-item">
+            <span>Last Price</span>
+            <p id="top-price" style="color: var(--cyber-green)">$61.77</p>
+        </div>
+        <div class="stat-item">
+            <span>24h Change</span>
+            <p style="color: var(--cyber-green)">+14.82%</p>
+        </div>
+        <div class="stat-item">
+            <span>24h Volume</span>
+            <p>1,249,082 AURA</p>
+        </div>
+        <div class="stat-item" style="margin-left: auto;">
+            <span>Network Status</span>
+            <p style="color: var(--cyber-green); font-size: 0.75rem;">● SECURE / 3D_MATRIX_ACTIVE</p>
+        </div>
+    </div>
+
+    <div class="dashboard">
+        <div class="panel">
+            <div class="panel-title">
+                <div>Live Candlestick Terminal</div>
+                <div style="color: var(--cyber-green);">Interval: 1m</div>
+            </div>
+            <div class="chart-container" id="candles-chart"></div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-title">Recent Realtime Trades</div>
+            <div class="trades-list" id="trades-container"></div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-title">Asset Visualizer & Desk</div>
+            
+            <div class="scene3d" id="scene">
+                <div class="coin3d" id="coin">
+                    <div class="coin-edge"></div>
+                    <div class="coin-face coin-front">A</div>
+                    <div class="coin-back coin-face">A</div>
+                </div>
+            </div>
+
+            <div class="trade-tabs">
+                <div class="tab active buy" id="tab-buy" onclick="setMode('buy')">BUY</div>
+                <div class="tab sell" id="tab-sell" onclick="setMode('sell')">SELL</div>
+            </div>
+            <div class="input-group">
+                <input type="text" value="61.77" id="price-input">
+                <span class="input-tag">Price</span>
+            </div>
+            <div class="input-group">
+                <input type="text" value="15" id="amount-input">
+                <span class="input-tag">Amount</span>
+            </div>
+            <button class="btn-action" id="action-btn">Execute Buy</button>
+        </div>
+    </div>
+
+    <script>
+        // --- СКРИПТ ГЕНЕРАЦИИ ТРЕХМЕРНОГО МАТРИЧНОГО ФОНА (3D Space Grid) ---
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        // Создаем массив точек в 3D пространстве (X, Y, Z)
+        const numPoints = 65;
+        const points = [];
+        for (let i = 0; i < numPoints; i++) {
+            points.push({
+                x: (Math.random() - 0.5) * 2000,
+                y: (Math.random() - 0.5) * 2000,
+                z: Math.random() * 2000
+            });
+        }
+
+        // Параметры камеры и интерактива
+        const fov = 400; 
+        let mouseX = 0, mouseY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            // Центрируем координаты мыши относительно экрана для изменения угла обзора
+            mouseX = (e.clientX - width / 2) * 0.15;
+            mouseY = (e.clientY - height / 2) * 0.15;
+        });
+
+        function render3DBackground() {
+            ctx.fillStyle = '#050507';
+            ctx.fillRect(0, 0, width, height);
+
+            points.forEach(p => {
+                // Двигаем точки к камере (эффект полета сквозь пространство)
+                p.z -= 1.5;
+                if (p.z <= 0) p.z = 2000; // Возвращаем назад, когда пролетели мимо
+
+                // Добавляем влияние мыши для плавного 3D параллакса фона
+                let rotatedX = p.x - mouseX;
+                let rotatedY = p.y - mouseY;
+
+                // Математическая перспектива 3D -> 2D проекция
+                const scale = fov / (fov + p.z);
+                const screenX = rotatedX * scale + width / 2;
+                const screenY = rotatedY * scale + height / 2;
+
+                // Чем ближе объект, тем он ярче и больше
+                const alpha = (1 - p.z / 2000) * 0.25;
+                const size = scale * 4;
+
+                if (screenX >= 0 && screenX <= width && screenY >= 0 && screenY <= height) {
+                    ctx.fillStyle = `rgba(0, 255, 163, ${alpha})`;
+                    // Рисуем футуристичные цифровые узлы (квадратные микро-кластеры)
+                    ctx.fillRect(screenX, screenY, size, size);
+
+                    // Добавляем редкие тонкие лазерные линии-связи
+                    if (p.z > 1200) {
+                        ctx.strokeStyle = `rgba(0, 255, 163, ${alpha * 0.2})`;
+                        ctx.beginPath();
+                        ctx.moveTo(screenX, screenY);
+                        ctx.lineTo(screenX + 40 * scale, screenY);
+                        ctx.stroke();
+                    }
+                }
+            });
+
+            requestAnimationFrame(render3DBackground);
+        }
+        render3DBackground();
+
+        // Наклон монеты за мышкой
+        const scene = document.getElementById('scene');
+        const coin = document.getElementById('coin');
+
+        scene.addEventListener('mousemove', (e) => {
+            const rect = scene.getBoundingClientRect();
+            const x = e.clientX - rect.left - rect.width/2;
+            const y = e.clientY - rect.top - rect.height/2;
+            coin.style.animation = 'none';
+            coin.style.transform = `rotateY(${x * 0.8}deg) rotateX(${-y * 0.8}deg)`;
+        });
+
+        scene.addEventListener('mouseleave', () => {
+            coin.style.animation = 'spin3d 8s linear infinite';
+        });
+
+        // Генерация свечей
+        const chart = document.getElementById('candles-chart');
+        const totalCandles = 12;
+        const candleElements = [];
+
+        for (let i = 0; i < totalCandles; i++) {
+            const wrapper = document.createElement('div');
+            wrapper.classList.add('candle-wrapper');
+            const wick = document.createElement('div');
+            wick.classList.add('candle-wick');
+            const body = document.createElement('div');
+            body.classList.add('candle-body');
+            
+            wrapper.appendChild(wick);
+            wrapper.appendChild(body);
+            chart.appendChild(wrapper);
+            candleElements.push(wrapper);
+        }
+
+        function updateCandles() {
+            candleElements.forEach(wrapper => {
+                const isBullish = Math.random() > 0.45;
+                const bodyHeight = Math.floor(Math.random() * 40) + 10; 
+                const wickHeight = bodyHeight + Math.floor(Math.random() * 30) + 5;
+                const bottomOffset = Math.floor(Math.random() * 120) + 20;
+                const color = isBullish ? 'var(--cyber-green)' : 'var(--cyber-rose)';
+                
+                wrapper.style.setProperty('--wick-h', wickHeight + '%');
+                wrapper.style.setProperty('--body-h', bodyHeight + '%');
+                wrapper.style.setProperty('--body-offset', bottomOffset + 'px');
+                wrapper.style.setProperty('--candle-color', color);
+            });
+        }
+        updateCandles();
+        setInterval(updateCandles, 3000);
+
+        // Лента сделок
+        const tradesContainer = document.getElementById('trades-container');
+        function addTradeRow() {
+            const isBuy = Math.random() > 0.5;
+            const price = (61.50 + Math.random() * 0.6).toFixed(2);
+            const amount = (Math.random() * 250 + 1).toFixed(1);
+            
+            const row = document.createElement('div');
+            row.classList.add('trade-row');
+            row.style.color = isBuy ? 'var(--cyber-green)' : 'var(--cyber-rose)';
+            
+            row.innerHTML = `
+                <span>${price}</span>
+                <span style="color: var(--text)">${amount}</span>
+                <span style="color: var(--muted)">${new Date().toLocaleTimeString().split(' ')[0]}</span>
+            `;
+            
+            tradesContainer.insertBefore(row, tradesContainer.firstChild);
+            if (tradesContainer.children.length > 14) {
+                tradesContainer.removeChild(tradesContainer.lastChild);
+            }
+            document.getElementById('top-price').innerText = `$${price}`;
+            document.getElementById('top-price').style.color = isBuy ? 'var(--cyber-green)' : 'var(--cyber-rose)';
+        }
+        setInterval(addTradeRow, 800);
+
+        function setMode(mode) {
+            const buyTab = document.getElementById('tab-buy');
+            const sellTab = document.getElementById('tab-sell');
+            const btn = document.getElementById('action-btn');
+
+            if(mode === 'buy') {
+                buyTab.classList.add('active');
+                sellTab.classList.remove('active');
+                btn.classList.remove('sell-mode');
+                btn.innerText = "Execute Buy";
+            } else {
+                sellTab.classList.add('active');
+                buyTab.classList.remove('active');
+                btn.classList.add('sell-mode');
+                btn.innerText = "Execute Sell";
+            }
+        }
+    </script>
+</body>
+</html>
