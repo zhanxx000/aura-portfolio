@@ -237,7 +237,15 @@
             .grid { grid-template-columns: 1fr; }
             body { cursor: default; }
             #custom-cursor { display: none; }
-            header { padding: 20px 5%; }
+            
+            /* Исправление для одной строки */
+            header { 
+                padding: 20px 5% !important; 
+                flex-direction: row !important; 
+                justify-content: space-between !important; 
+            }
+            nav a { margin-left: 15px; font-size: 0.8rem; }
+            
             .hero, .projects, footer { padding-left: 5%; padding-right: 5%; }
         }
     </style>
@@ -305,7 +313,6 @@
     </footer>
 
     <script>
-        // Custom cursor script
         const cursor = document.getElementById('custom-cursor');
         
         document.addEventListener('mousemove', (e) => {
@@ -313,7 +320,6 @@
             cursor.style.top = e.clientY + 'px';
         });
 
-        // Enlarge cursor on interactive elements
         const interactiveElements = document.querySelectorAll('header nav a, .card, .logo, .email-link');
         
         interactiveElements.forEach(el => {
